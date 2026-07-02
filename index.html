@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Survival Phrases HW</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { bgBase: '#0F172A', card: '#1E293B', primary: '#06B6D4', correct: '#10B981', wrong: '#F43F5E' }, fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        body { background-color: #0F172A; color: #F8FAFC; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; justify-content: center; min-height: 100vh; margin: 0; }
+        .app-container { width: 100%; max-width: 400px; background: #0F172A; min-height: 100vh; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .option-btn { transition: transform 0.1s, background-color 0.2s; }
+        .option-btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- Renders Here -->
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "You are presenting a project and suddenly you completely forget the next point. What do you say?",
+                options: ["My mind went blank.", "I don't know nothing.", "I lost my brain."],
+                correct: 0
+            },
+            {
+                q: "You need 5 seconds to remember the name of a specific software. What do you say?",
+                options: ["Wait.", "Bear with me.", "I am thinking it."],
+                correct: 1
+            },
+            {
+                q: "How would you paraphrase the word 'WALLET' if you forgot it?",
+                options: ["It's a place where you sleep.", "It's a person who helps you.", "It's a thing that you use to carry money."],
+                correct: 2
+            },
+            {
+                q: "You know the word, it starts with a 'P', but you can't say it right now. It is...",
+                options: ["on the tip of my tongue.", "in the back of my mind.", "stuck in my teeth."],
+                correct: 0
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function renderStart() {
+            document.getElementById('app').innerHTML = `
+                <div class="flex flex-col items-center justify-center flex-1 p-6 text-center fade-in">
+                    <div class="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center text-primary text-4xl mb-6">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h1 class="text-3xl font-extrabold mb-2">Survival Phrases</h1>
+                    <p class="text-gray-400 text-sm mb-10">Test your reaction to "Blank Mind" situations.</p>
+                    <button onclick="renderQuestion()" class="w-full bg-primary text-white font-bold py-4 rounded-xl text-lg shadow-lg shadow-primary/30 option-btn">START QUIZ</button>
+                </div>
+            `;
+        }
+
+        function renderQuestion() {
+            if (currentQ >= questions.length) return renderEnd();
+            
+            const qData = questions[currentQ];
+            let optionsHtml = '';
+            
+            // Randomize options
+            let shuffled = qData.options.map((opt, i) => ({text: opt, originalIndex: i})).sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(opt => {
+                optionsHtml += `
+                    <button onclick="handleAnswer(${opt.originalIndex === qData.correct}, this)" class="option-btn w-full text-left bg-card border border-white/10 p-4 rounded-xl mb-3 font-semibold text-sm hover:border-primary">
+                        ${opt.text}
+                    </button>
+                `;
+            });
+
+            document.getElementById('app').innerHTML = `
+                <div class="p-6 flex flex-col h-full fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-xs font-bold text-gray-500 uppercase tracking-widest">Question ${currentQ + 1}/${questions.length}</span>
+                        <div class="w-16 h-2 bg-card rounded-full overflow-hidden">
+                            <div class="h-full bg-primary" style="width: ${((currentQ) / questions.length) * 100}%"></div>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-xl font-bold leading-snug mb-8">${qData.q}</h2>
+                        <div id="options-container">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleAnswer(isCorrect, btnElement) {
+            const container = document.getElementById('options-container');
+            const btns = container.querySelectorAll('button');
+            btns.forEach(b => { b.disabled = true; b.classList.add('opacity-50'); });
+            
+            btnElement.classList.remove('opacity-50', 'bg-card', 'border-white/10');
+            
+            if (isCorrect) {
+                btnElement.classList.add('bg-correct', 'border-correct', 'text-white');
+                score++;
+            } else {
+                btnElement.classList.add('bg-wrong', 'border-wrong', 'text-white');
+            }
+
+            setTimeout(() => {
+                currentQ++;
+                renderQuestion();
+            }, 1200);
+        }
+
+        function renderEnd() {
+            const pass = score >= 3;
+            document.getElementById('app').innerHTML = `
+                <div class="flex flex-col items-center justify-center flex-1 p-6 text-center fade-in">
+                    <div class="w-24 h-24 rounded-full flex items-center justify-center text-5xl mb-6 ${pass ? 'bg-correct/20 text-correct' : 'bg-wrong/20 text-wrong'}">
+                        <i class="fa-solid ${pass ? 'fa-check' : 'fa-xmark'}"></i>
+                    </div>
+                    <h1 class="text-3xl font-extrabold mb-2">${pass ? 'Great Job!' : 'Keep Practicing'}</h1>
+                    <p class="text-gray-400 text-sm mb-2">You scored ${score} out of ${questions.length}</p>
+                    <p class="text-primary font-bold text-sm mb-10">You are ready to beat speaking anxiety!</p>
+                    <button onclick="location.reload()" class="w-full bg-card border border-white/10 text-white font-bold py-4 rounded-xl text-sm option-btn">RETRY QUIZ</button>
+                </div>
+            `;
+        }
+
+        window.onload = renderStart;
+    </script>
+</body>
+</html>
